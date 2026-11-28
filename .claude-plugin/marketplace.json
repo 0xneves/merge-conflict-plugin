@@ -1,0 +1,12 @@
+{
+  "name": "merge-conflict",
+  "owner": { "name": "0xneves" },
+  "description": "Marketplace for the Merge Conflict card game: the Claude Code plugin that connects Claude Code to the Merge Conflict MCP server.",
+  "plugins": [
+    {
+      "name": "merge-conflict",
+      "source": "./plugins/merge-conflict",
+      "description": "Claude Code plugin for the Merge Conflict card game: connects Claude Code to the Merge Conflict MCP server."
+    }
+  ]
+}

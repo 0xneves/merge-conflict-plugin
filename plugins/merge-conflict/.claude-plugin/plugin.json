@@ -1,0 +1,25 @@
+{
+  "name": "merge-conflict",
+  "version": "0.3.3",
+  "description": "Claude Code plugin for the Merge Conflict card game: connects Claude Code to the Merge Conflict MCP server and ships three skills: status, profile test and usage report (once every 24 hours).",
+  "author": { "name": "Merge Conflict contributors" },
+  "license": "MIT",
+  "homepage": "https://github.com/0xneves/merge-conflict-plugin",
+  "repository": "https://github.com/0xneves/merge-conflict-plugin",
+  "privacyPolicyUrl": "https://github.com/0xneves/merge-conflict-plugin/blob/main/PRIVACY.md",
+  "userConfig": {
+    "api_token": {
+      "type": "string",
+      "title": "Merge Conflict API token",
+      "description": "Your personal Merge Conflict API token (prefix mc_pat_).",
+      "sensitive": true,
+      "required": true
+    },
+    "server_url": {
+      "type": "string",
+      "title": "Merge Conflict server URL",
+      "description": "Your token is sent here as soon as Claude Code starts, so set only a URL you trust. MCP endpoint of the Merge Conflict server. Must be https; plain http is accepted only for a server on your own machine. Change it only if you use a different Merge Conflict server.",
+      "default": "https://api.whycantimerge.com/mcp"
+    }
+  }
+}

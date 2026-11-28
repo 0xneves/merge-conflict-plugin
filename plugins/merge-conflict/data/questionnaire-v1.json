@@ -1,0 +1,413 @@
+{
+  "version": "v1",
+  "questions": [
+    {
+      "id": "S1",
+      "block": "S",
+      "title": "Permission posture",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bypass or auto-accept edits by default (`bypassPermissions`, `acceptEdits`, or the dangerous-mode prompt skipped)"
+        },
+        {
+          "id": "b",
+          "text": "Auto mode, or a broad allow list (10 or more allow rules)"
+        },
+        {
+          "id": "c",
+          "text": "Plan mode by default"
+        },
+        {
+          "id": "d",
+          "text": "Deny or ask rules, or the sandbox enabled"
+        },
+        {
+          "id": "e",
+          "text": "Untouched defaults"
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "block": "S",
+      "title": "Hooks",
+      "options": [
+        {
+          "id": "a",
+          "text": "No hooks"
+        },
+        {
+          "id": "b",
+          "text": "One to four hooks, none of them PreToolUse"
+        },
+        {
+          "id": "c",
+          "text": "Guard hooks that check or block tool calls (any PreToolUse hook), fewer than five hooks"
+        },
+        {
+          "id": "d",
+          "text": "Five or more hooks"
+        }
+      ]
+    },
+    {
+      "id": "S3",
+      "block": "S",
+      "title": "Customization",
+      "options": [
+        {
+          "id": "a",
+          "text": "None"
+        },
+        {
+          "id": "b",
+          "text": "Output style or theme changed, no custom status line"
+        },
+        {
+          "id": "c",
+          "text": "Custom status-line command"
+        }
+      ]
+    },
+    {
+      "id": "S4",
+      "block": "S",
+      "title": "Personal extensions",
+      "options": [
+        {
+          "id": "a",
+          "text": "None"
+        },
+        {
+          "id": "b",
+          "text": "1 to 3"
+        },
+        {
+          "id": "c",
+          "text": "4 to 10"
+        },
+        {
+          "id": "d",
+          "text": "More than 10"
+        }
+      ]
+    },
+    {
+      "id": "S5",
+      "block": "S",
+      "title": "Global CLAUDE.md, main theme",
+      "options": [
+        {
+          "id": "a",
+          "text": "Missing or nearly empty"
+        },
+        {
+          "id": "b",
+          "text": "Personal preferences (tone, language, brevity)"
+        },
+        {
+          "id": "c",
+          "text": "Engineering standards (tests, commits, reviews, style)"
+        },
+        {
+          "id": "d",
+          "text": "Safety rules (never push, never delete, protect secrets)"
+        },
+        {
+          "id": "e",
+          "text": "Delegation and orchestration rules (agents, models, workflows)"
+        },
+        {
+          "id": "f",
+          "text": "Business or domain context (customers, product, markets)"
+        }
+      ]
+    },
+    {
+      "id": "S6",
+      "block": "S",
+      "title": "MCP servers, by kind",
+      "options": [
+        {
+          "id": "a",
+          "text": "None"
+        },
+        {
+          "id": "b",
+          "text": "Developer tools (code hosting, databases, browsers)"
+        },
+        {
+          "id": "c",
+          "text": "Product and docs tools (issue trackers, docs, design)"
+        },
+        {
+          "id": "d",
+          "text": "Market or finance data"
+        },
+        {
+          "id": "e",
+          "text": "Six or more, of mixed kinds"
+        }
+      ]
+    },
+    {
+      "id": "H1",
+      "block": "H",
+      "title": "Subagent use",
+      "options": [
+        {
+          "id": "a",
+          "text": "None"
+        },
+        {
+          "id": "b",
+          "text": "Fewer than 1 per session"
+        },
+        {
+          "id": "c",
+          "text": "1 to 5 per session"
+        },
+        {
+          "id": "d",
+          "text": "More than 5 per session"
+        }
+      ]
+    },
+    {
+      "id": "H2",
+      "block": "H",
+      "title": "Parallel sessions",
+      "options": [
+        {
+          "id": "a",
+          "text": "1"
+        },
+        {
+          "id": "b",
+          "text": "2 or 3"
+        },
+        {
+          "id": "c",
+          "text": "4 or more"
+        }
+      ]
+    },
+    {
+      "id": "H3",
+      "block": "H",
+      "title": "Interruptions",
+      "options": [
+        {
+          "id": "a",
+          "text": "Under 1"
+        },
+        {
+          "id": "b",
+          "text": "1 to 5"
+        },
+        {
+          "id": "c",
+          "text": "More than 5"
+        }
+      ]
+    },
+    {
+      "id": "H4",
+      "block": "H",
+      "title": "Busiest hours (local time)",
+      "options": [
+        {
+          "id": "a",
+          "text": "05:00-09:00"
+        },
+        {
+          "id": "b",
+          "text": "09:00-18:00"
+        },
+        {
+          "id": "c",
+          "text": "18:00-24:00"
+        },
+        {
+          "id": "d",
+          "text": "00:00-05:00"
+        },
+        {
+          "id": "e",
+          "text": "No clear peak"
+        }
+      ]
+    },
+    {
+      "id": "V1",
+      "block": "V",
+      "title": "How a typical request starts",
+      "options": [
+        {
+          "id": "a",
+          "text": "A pasted error, log or stack trace with little else"
+        },
+        {
+          "id": "b",
+          "text": "A short order (\"fix it\", \"make it work\", \"do it\")"
+        },
+        {
+          "id": "c",
+          "text": "A feature request in user terms (who, what, why)"
+        },
+        {
+          "id": "d",
+          "text": "A precise technical instruction (files, functions, constraints)"
+        },
+        {
+          "id": "e",
+          "text": "A brief or plan for agents to execute"
+        }
+      ]
+    },
+    {
+      "id": "V2",
+      "block": "V",
+      "title": "Tone when things go wrong",
+      "options": [
+        {
+          "id": "a",
+          "text": "Calm and collaborative"
+        },
+        {
+          "id": "b",
+          "text": "Terse and neutral"
+        },
+        {
+          "id": "c",
+          "text": "Caps, exclamation marks, swearing"
+        },
+        {
+          "id": "d",
+          "text": "Playful, jokes, vibes"
+        },
+        {
+          "id": "e",
+          "text": "Suspicious: demands proof, double-checks claims"
+        }
+      ]
+    },
+    {
+      "id": "V3",
+      "block": "V",
+      "title": "Main subject of the top sessions",
+      "options": [
+        {
+          "id": "a",
+          "text": "Web apps, UI, quick prototypes"
+        },
+        {
+          "id": "b",
+          "text": "Systems, infrastructure, performance, language internals"
+        },
+        {
+          "id": "c",
+          "text": "Trading, finance, crypto, pricing, markets"
+        },
+        {
+          "id": "d",
+          "text": "Specs, roadmaps, tickets, product docs"
+        },
+        {
+          "id": "e",
+          "text": "Agents, automation, AI tooling"
+        },
+        {
+          "id": "f",
+          "text": "Security, auth, audits, compliance"
+        },
+        {
+          "id": "g",
+          "text": "Team process: reviews, architecture, onboarding"
+        }
+      ]
+    },
+    {
+      "id": "V4",
+      "block": "V",
+      "title": "What happens to the AI's code",
+      "options": [
+        {
+          "id": "a",
+          "text": "Runs it and moves on if it works"
+        },
+        {
+          "id": "b",
+          "text": "Copies chunks out; asks for full files or snippets to paste elsewhere"
+        },
+        {
+          "id": "c",
+          "text": "Asks for tests and a review before accepting"
+        },
+        {
+          "id": "d",
+          "text": "Reads every change; asks about risks and rollbacks"
+        },
+        {
+          "id": "e",
+          "text": "Benchmarks, profiles or rewrites it by hand"
+        }
+      ]
+    },
+    {
+      "id": "V5",
+      "block": "V",
+      "title": "When something breaks",
+      "options": [
+        {
+          "id": "a",
+          "text": "Pastes the error and says \"fix\""
+        },
+        {
+          "id": "b",
+          "text": "Gets angry and repeats the request louder"
+        },
+        {
+          "id": "c",
+          "text": "Asks for the root cause before any fix"
+        },
+        {
+          "id": "d",
+          "text": "Sends agents to investigate"
+        },
+        {
+          "id": "e",
+          "text": "Asks about the impact on users or money first"
+        }
+      ]
+    },
+    {
+      "id": "V6",
+      "block": "V",
+      "title": "Numbers that come up most",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hardly any"
+        },
+        {
+          "id": "b",
+          "text": "Product metrics (users, conversion, KPIs)"
+        },
+        {
+          "id": "c",
+          "text": "Prices, positions, P&L, spreads"
+        },
+        {
+          "id": "d",
+          "text": "Benchmarks, latency, memory"
+        },
+        {
+          "id": "e",
+          "text": "Cost and token use of the AI itself"
+        }
+      ]
+    }
+  ]
+}

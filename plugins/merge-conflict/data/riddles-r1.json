@@ -1,0 +1,29 @@
+{
+  "set": "r1",
+  "riddles": [
+    {
+      "id": "r1-01",
+      "text": "Merge ___ : the word that completes this game's name."
+    },
+    {
+      "id": "r1-02",
+      "text": "The git command that records staged changes, in one word."
+    },
+    {
+      "id": "r1-03",
+      "text": "The keyword in this game for a unit that must be attacked first."
+    },
+    {
+      "id": "r1-04",
+      "text": "A fix shipped straight to production, also a keyword in this game."
+    },
+    {
+      "id": "r1-05",
+      "text": "The HTTP status code for \"I'm a teapot\", in digits."
+    },
+    {
+      "id": "r1-06",
+      "text": "How many cards come in one booster pack?"
+    }
+  ]
+}
