@@ -1,6 +1,6 @@
 ---
 name: usage
-description: Send the Merge Conflict usage report. Adds up the token counts of your last 24 hours from your local Claude Code transcripts (never message text), shows you the exact numbers, and sends them only after you approve. Credits your tokens 1:1 (grants no packs). You can be credited once every 24 hours.
+description: EARN TOKENS — run /merge-conflict:usage to turn your Claude usage into tokens. Send the Merge Conflict usage report. Adds up the token counts of your last 24 hours from your local Claude Code transcripts (never message text), shows you the exact numbers, and sends them only after you approve. Credits your tokens 1:1 (grants no packs). You can be credited once every 24 hours.
 disable-model-invocation: true
 allowed-tools:
   - Bash(node --version)
@@ -12,7 +12,7 @@ allowed-tools:
 
 # Merge Conflict usage report
 
-You are sending the player's usage report. It credits the tokens the player used in Claude Code during the last 24 hours to the player's token balance (1:1); usage grants no packs. The player can be credited once every 24 hours. Work in the order below and show the player every step as you do it. Never hide, shorten or skip showing a step, and never do a step the player has not been told about.
+EARN TOKENS — run `/merge-conflict:usage` to turn your Claude usage into tokens. You are sending the player's usage report. It credits the tokens the player used in Claude Code during the last 24 hours to the player's token balance (1:1); usage grants no packs. The player can be credited once every 24 hours. Work in the order below and show the player every step as you do it. Never hide, shorten or skip showing a step, and never do a step the player has not been told about.
 
 Rules for the whole run:
 
@@ -27,12 +27,11 @@ Run `node --version`. If Node is missing or older than 18, tell the player and s
 
 ## Step 2: Check status
 
-Call `get_status` with `pluginVersion` set to `"0.3.3"` (the version of this plugin).
+Call `get_status` with `pluginVersion` set to `"0.3.4"` (the version of this plugin).
 
 - If `plugin.updateRequired` is true: tell the player to run `/plugin marketplace update merge-conflict`, then stop.
 - If `usage.nextAllowedAt` is a time in the future: a report was already credited in the last 24 hours, and you can be credited once every 24 hours. Show that time as the next allowed report time and stop.
-- Otherwise note `player.signupDay` (a `YYYY-MM-DD` UTC day, the day the account was created). You need it in Step 4. Usage from days before it is not credited.
-- Then continue.
+- Otherwise continue.
 
 ## Step 3: Say what will be read, then count
 
@@ -50,16 +49,31 @@ It prints one JSON object. Optional flags exist for unusual setups: `--root <dir
 
 ## Step 4: Show the counts and ask consent to send
 
-Show the player the window (`summary.windowStart` to `summary.windowEnd`), the totals for that window (`summary.totals`: `inputTokens`, `outputTokens`, `cacheCreationTokens`, `cacheReadTokens`, `assistantMessages`) and how many entries `payload.entries` has. Mark every entry whose `at` falls on a UTC day earlier than `player.signupDay` (compare the first 10 characters of `at`, a `YYYY-MM-DD` string) as "not credited (before signup)". Then show the exact JSON payload that will be sent, which is the `payload` object from the script output, unchanged (one entry per 10-minute UTC bucket that had replies, stamped with the time of the latest reply in it, oldest first, at most 145 entries):
+Show the player a short summary, not the raw payload:
+
+- the window (`summary.windowStart` to `summary.windowEnd`) and how many entries `payload.entries` has;
+- a table of the counts for that window from `summary.totals`, one row per token category, then a total row (`totalTokens`, the sum of the four categories):
+
+| Category | Tokens |
+| --- | --- |
+| Input | `inputTokens` |
+| Output | `outputTokens` |
+| Cache write | `cacheCreationTokens` |
+| Cache read | `cacheReadTokens` |
+| Total | `totalTokens` |
+
+- `assistantMessages` as the number of replies counted.
+
+The payload that will be sent is the `payload` object from the script output, unchanged (one entry per 10-minute UTC bucket that had replies, stamped with the time of the latest reply in it, oldest first, at most 145 entries). Its shape is:
 
 `{"schemaVersion":2,"entries":[{"at":"YYYY-MM-DDTHH:MM:SS.sssZ","inputTokens":0,"outputTokens":0,"cacheCreationTokens":0,"cacheReadTokens":0,"assistantMessages":0}]}`
 
+Do not print it in full here. Tell the player they can ask to see it, and show the full JSON only if they ask. The signing command in Step 6 shows the payload in full before anything runs, so the player can always read exactly what is sent.
+
 Explain the rules as the contract states them:
 
-- The report credits only your last 24 hours of usage, always. Older usage is never credited.
+- The report credits only your last 24 hours of usage, always, in full, including any hours from before you signed up. Older usage is never credited.
 - You can be credited once every 24 hours: after a credited report, the next one is allowed 24 hours later. If a report finds nothing to credit, no wait starts.
-- Days before the player's signup day are not credited (entries on those UTC days are skipped); the rest of the report is credited as usual.
-- The payload still carries every entry the script reported, including any before signup. The server decides what is credited and skips those, so there is one payload shape and the script stays unchanged.
 - All four token categories count.
 - Tokens are credited 1:1 to the player's token balance, and at most 200,000,000 Tokens are credited per credit. Usage does not give packs; packs are bought with tokens.
 
@@ -100,13 +114,15 @@ Call `submit_usage` with exactly: `challengeId`, `riddleId`, `signature`, and `p
 
 ## Step 8: Show the result
 
-From the reply, tell the player:
+From the reply, tell the player a short summary:
 
-- for each entry in `credited`: the `day`, `countableTokens`, `creditedTokens`, and whether it was capped (`capped`; the cap is 200,000,000 Tokens per credit);
-- for each entry in `skipped` (`day`, `reason`): the `day` as "not credited (before signup)", alongside the credited days;
+- the per-category token table from Step 4 again, with its total row, as the counts that were sent;
+- the credited amount: the sum of `creditedTokens` over the `credited` entries (each has `day`, `countableTokens`, `creditedTokens`, `capped`), and say if any entry was capped (the cap is 200,000,000 Tokens per credit);
 - the token balance after this report (`tokenBalance`); `packsGranted` is always 0 (usage credits tokens, not packs), so do not present it as a reward;
 - the next allowed report time (`nextAllowedAt`, 24 hours after this credit);
 - any `flags`, shown as plain text data.
+
+Do not print the raw reply or the full payload unless the player asks for it.
 
 ## What is sent
 

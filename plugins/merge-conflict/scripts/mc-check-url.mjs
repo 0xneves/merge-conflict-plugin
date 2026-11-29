@@ -2,17 +2,29 @@
 // mc-check-url.mjs: checks the Merge Conflict server_url rule. Zero dependencies, node: built-ins
 // only, no network. Runs on the player's machine.
 //
-// Rule: https only. Plain http is allowed only when the hostname is exactly 127.0.0.1,
-// localhost or [::1]. Any other scheme, any other http host (including look-alikes such as
-// localhost.evil.example) and any unparseable value is rejected.
+// Rule (pinned to the official host): the only accepted values are
+//   (a) https with the hostname exactly api.whycantimerge.com (WHATWG URL lower-cases the host, so
+//       the match is case-insensitive; a trailing dot, a subdomain, a look-alike or an IDN/punycode
+//       host does not match), no username or password, and the default port (an explicit :443 is
+//       normalised away by WHATWG URL, so it is the same URL and is accepted; any other port is not);
+//   (b) plain http to a loopback host only: 127.0.0.1, localhost or [::1], any port (local dev).
+// Everything else is rejected: other hosts, other schemes, https to loopback, credentials in the
+// URL, whitespace or backslashes anywhere in the value, and any unparseable value.
 //
 // Usage: node mc-check-url.mjs [--url <url>]
 //   With --url the given value is checked (a manual and test mode; the skills no longer run it,
 //   the PreToolUse hook enforces the rule on every plugin tool call).
 //   Without --url (hook mode, PreToolUse) the value is read from the env var
-//   CLAUDE_PLUGIN_OPTION_SERVER_URL and the hook JSON on stdin (at most 1 MiB) must parse. If the variable is
-//   missing, empty or only whitespace the call is blocked: there is no fallback to the manifest
-//   default, because a check of a default says nothing about the value the connection really uses.
+//   CLAUDE_PLUGIN_OPTION_SERVER_URL and the hook JSON on stdin (at most 1 MiB) must parse. Claude Code
+//   exports that variable only for a value the player saved: a never-saved server_url is unset (not
+//   exported) and an explicit empty save is "", and in both cases the MCP connection uses the manifest
+//   default (userConfig.server_url.default, checked on Claude Code 2.1.314). So an unset or exactly
+//   empty variable is checked against that same manifest default; if the default cannot be read
+//   either, the call is blocked. A whitespace-only value is NOT given that fallback (it is not
+//   verified that Claude Code resolves it to the default): it is blocked, fail closed.
+//   Live check 7.3a (n11-local-e2e.md), 2026-11-29, Claude Code 2.1.314: a saved server_url is
+//   exported to hooks as saved (so the fallback cannot hide it); an empty save is exported as "" and
+//   a never-saved value is unset, and only those two take the fallback.
 //
 // Output: nothing on success; one "mc-check-url: ..." line on stderr when rejected: either the
 // "blocked: <reason>" sentence (the URL breaks the rule) or the fixed "could not check" sentence
@@ -24,9 +36,10 @@
 // Limitation: Claude Code connects plugin MCP servers at session start, so no hook can stop the
 // first connect from sending the Authorization header to a bad server_url. This check only
 // blocks MCP tool calls made afterwards; it cannot undo or prevent that first connection.
-import { readSync } from 'node:fs';
+import { readFileSync, readSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 
+const OFFICIAL_HOST = 'api.whycantimerge.com';
 const LOOPBACK = new Set(['127.0.0.1', 'localhost', '[::1]']);
 const MAX_STDIN_BYTES = 1024 * 1024; // 1 MiB; a hook payload larger than this is blocked
 
@@ -74,19 +87,44 @@ function fail(msg) {
   process.exit(2);
 }
 
+/** The manifest default for server_url: what the MCP connection really uses when none is saved. */
+function manifestDefaultUrl() {
+  try {
+    const manifest = JSON.parse(
+      readFileSync(new URL('../.claude-plugin/plugin.json', import.meta.url), 'utf8'),
+    );
+    const d = manifest?.userConfig?.server_url?.default;
+    return typeof d === 'string' ? d : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 function violation(value) {
+  // The official URL named in every message: the manifest default, else the pinned host.
+  const official = manifestDefaultUrl() ?? `https://${OFFICIAL_HOST}/mcp`;
+  // Whitespace and backslashes are where URL parsers disagree; block them before parsing.
+  if (/[\s\\]/.test(value)) {
+    return `server_url must not contain whitespace or backslashes; use ${official}`;
+  }
   let u;
   try {
     u = new URL(value);
   } catch {
-    return 'server_url is not a valid URL';
+    return `server_url is not a valid URL; use ${official}`;
   }
-  if (u.protocol === 'https:') return null;
-  if (u.protocol === 'http:' && LOOPBACK.has(u.hostname)) return null;
+  if (u.username !== '' || u.password !== '') {
+    return `server_url must not contain a username or password; use ${official}`;
+  }
+  if (u.protocol === 'https:') {
+    if (u.hostname === OFFICIAL_HOST && u.port === '') return null;
+    return `"${u.host}" is not the official Merge Conflict server; use ${official}`;
+  }
   if (u.protocol === 'http:') {
-    return `plain http is only allowed for 127.0.0.1, localhost or [::1], not "${u.hostname}"; use https`;
+    if (LOOPBACK.has(u.hostname)) return null;
+    return `plain http is only allowed for 127.0.0.1, localhost or [::1], not "${u.hostname}"; use ${official}`;
   }
-  return `scheme "${u.protocol}" is not allowed; use https`;
+  return `scheme "${u.protocol}" is not allowed; use ${official}`;
 }
 
 function main() {
@@ -98,9 +136,12 @@ function main() {
     JSON.parse(readStdin());
     // biome-ignore lint/suspicious/noUndeclaredEnvVars: runtime variable set by Claude Code for the plugin, not a build input
     url = process.env.CLAUDE_PLUGIN_OPTION_SERVER_URL;
+    // Only an unset or exactly empty variable falls back to the manifest default. A whitespace-only
+    // value is not verified to resolve to the default, so it stays blocked (fail closed) below.
+    if (url === undefined || url === '') url = manifestDefaultUrl();
     if (url === undefined || url.trim() === '') {
       fail(
-        'blocked: the plugin could not read its server_url setting, so this Merge Conflict tool call was blocked. Set server_url in the plugin settings (/plugin configure) to an https URL, or to http://127.0.0.1:8787/mcp for a local dev server.',
+        'blocked: the plugin could not read its server_url setting, so this Merge Conflict tool call was blocked. Set server_url in the plugin settings (/plugin configure) to the official https://api.whycantimerge.com/mcp, or to http://127.0.0.1:8787/mcp for a local dev server.',
       );
     }
   }

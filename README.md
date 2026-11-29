@@ -13,6 +13,8 @@ In a Claude Code session:
 
 Claude Code asks for your personal token while `/plugin install` runs. Paste it with the keyboard (Cmd+V or Ctrl+V). You need Node 18.7 or newer.
 
+EARN TOKENS — run `/merge-conflict:usage` to turn your Claude usage into tokens. It credits the tokens you used in the last 24 hours, once every 24 hours.
+
 ## Documentation
 
 - [Plugin README](plugins/merge-conflict/README.md): requirements, settings, skills, what is read and what is sent.

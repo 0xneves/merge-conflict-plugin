@@ -433,7 +433,17 @@ export async function collect(root, nowMs) {
       ...stats,
       windowStart: new Date(windowStartMs).toISOString(),
       windowEnd: new Date(windowEndMs).toISOString(),
-      totals,
+      // totalTokens is the sum of the four token categories (not assistantMessages), clamped like them
+      totals: {
+        ...totals,
+        totalTokens: Math.min(
+          totals.inputTokens +
+            totals.outputTokens +
+            totals.cacheCreationTokens +
+            totals.cacheReadTokens,
+          Number.MAX_SAFE_INTEGER,
+        ),
+      },
       durationMs: Date.now() - started,
     },
   };

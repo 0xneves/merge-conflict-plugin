@@ -23,7 +23,7 @@ Run `node --version`. If Node is missing or older than 18, tell the player and s
 
 ## Step 2: Get the status
 
-Call `get_status` with `pluginVersion` set to `"0.3.3"` (the version of this plugin).
+Call `get_status` with `pluginVersion` set to `"0.3.4"` (the version of this plugin).
 
 If `plugin.updateRequired` is true: tell the player to run `/plugin marketplace update merge-conflict`, then stop.
 
@@ -32,11 +32,11 @@ If `plugin.updateRequired` is true: tell the player to run `/plugin marketplace 
 Tell the player, in plain words:
 
 - Player: `player.githubLogin`.
-- Signed up: `player.signupDay` (a UTC day, for example "Signed up: 2026-01-15 (UTC)"). Say in one line that usage from before that day is not credited.
+- Signed up: `player.signupDay` (a UTC day, for example "Signed up: 2026-01-15 (UTC)"). Say in one line that usage inside the last 24 hours is credited even from before that day.
 - Class: `nativeClass`. If `nativeClass` is null, the player has no native class yet. Explain that they play the loaner class `intern` until they take the profile test for the first time; that first result becomes their native class, and their intern decks convert to it automatically.
 - Unlocked classes: `unlockedClasses`.
 - Next profile test: `profile.nextAllowedAt`. Run it with `/merge-conflict:profile`. It is allowed once per UTC calendar day. If the value is null or in the past, say it is allowed now.
-- Next usage report: `usage.nextAllowedAt`. Run it with `/merge-conflict:usage`. A report credits only your last 24 hours of usage, you can be credited once every 24 hours, and at most 200,000,000 Tokens are credited per credit. If the value is null or in the past, say it is allowed now.
+- Next usage report: `usage.nextAllowedAt`. EARN TOKENS — run `/merge-conflict:usage` to turn your Claude usage into tokens. A report credits only your last 24 hours of usage, you can be credited once every 24 hours, and at most 200,000,000 Tokens are credited per credit. If the value is null or in the past, say it is allowed now.
 - Token balance: `usage.tokenBalance`.
 - Packs earned from usage: `usage.packsEarnedTotal`. Usage credits tokens, not packs (packs are bought with tokens), so this is 0 for new reports; if it is 0, omit the line or say so in a few words.
 

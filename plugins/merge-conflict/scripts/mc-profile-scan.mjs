@@ -26,8 +26,10 @@
  *   mcpServers: { count, names: string[] }            (names are the only free text)
  *   habits: { topLevelSessions, humanMessages, agentCalls, agentCallsPerSession|null,
  *             medianParallelSessions|null, interruptions, interruptsPer100|null,
- *             hourWindowRates: {a,b,c,d}|null, allDayHourlyAverage|null }
- *   suggestions: { S1..S4, H1..H4 }  option id "a".."e", or "x" when not computable
+ *             hourWindowRates: {a,b,c}|null, allDayHourlyAverage|null, nightShare|null,
+ *             toolCalls, researchShare|null, reads, writes, planSessionShare|null,
+ *             medianToolCallsBeforeFirstEdit|null }
+ *   suggestions: { S1..S4, H1..H8 }  option id "a".."e", or "x" when not computable
  *   topSessions: [{ sessionId, humanMessages, lastActivity (ISO) }]
  *   excerpts (ONLY with --excerpts): [{ sessionId, messages: string[] }]
  *
@@ -47,13 +49,22 @@
  *  - S4 plugins = keys of `plugins` in plugins/installed_plugins.json (0 if absent); the other
  *    three counts are directory entries not starting with ".".
  *  - mcpServers = distinct names from the top level and every project entry of .claude.json.
- *  - H1: a = 0 calls, b = under 1 per session, c = 1 to 5 inclusive, d = over 5.
+ *  - H1 (questionnaire v2): a = 0 calls, b = mean under 3 per session, c = under 15, d = under 40,
+ *    e = 40 or more.
  *  - H2: median (mean of the two middle values when even) of per-active-day maxima, days and
- *    hours in local time. a if median < 2, b if < 4, else c.
+ *    hours in local time. a if median < 2, b if < 4, c if < 8, else d.
  *  - H3: a < 1, b 1 to 5 inclusive, c > 5.
- *  - H4: a=05-09, b=09-18, c=18-24, d=00-05 (local hour of each human message). rate = messages /
- *    window hours; allDayHourlyAverage = all human messages / 24; ties go to the first of a,b,c,d;
- *    "e" when peak < 1.5 * average. Rates are rounded to 4 decimals in the output only.
+ *  - H4: d when the night share (human messages at local hour 22-04) is 40% or more. Otherwise
+ *    a=05-09, b=09-18, c=18-22 (local hour of each human message); rate = messages / window
+ *    hours; allDayHourlyAverage = all human messages / 24; ties go to the first of a,b,c; "e" when
+ *    peak < 1.5 * average. Rates and nightShare are rounded to 4 decimals in the output only.
+ *  - H5-H8 use tool names only, from the same sessions as H1 (top-level files; subagent
+ *    transcripts are not read). Tool calls are de-duplicated by tool_use id. H5: (Read, Grep,
+ *    Glob, WebSearch, WebFetch) / all tool calls, b at 65% or more, x with no tool calls. H6: b
+ *    when (Read, Grep, Glob) calls >= 6 * (Edit, Write, MultiEdit) calls, x with neither. H7:
+ *    share of sessions with a tool call that have ExitPlanMode, b at 50% or more, x with none.
+ *    H8: median over sessions with an edit of the tool calls before the first one, b at 15 or
+ *    more, x with none.
  *  - Excerpt candidates: human messages whose text (string, or text items joined by newline) is
  *    non-empty after trim, not an interruption marker, not a command/shell wrapper. Of n
  *    candidates in file order take k = min(30, n) at indices floor(i * n / k), i = 0..k-1; each is
@@ -579,7 +590,20 @@ export async function scanTranscripts(root, fromMs, toMs, wantExcerpts) {
   const budget = { bytes: 0, stop: false };
   for (const { id, path } of listed.slice(0, LIMITS.maxFiles)) {
     if (budget.stop) break;
-    const s = { id, path, human: 0, last: 0, agentCalls: 0, interruptions: 0 };
+    const s = {
+      id,
+      path,
+      human: 0,
+      last: 0,
+      agentCalls: 0,
+      interruptions: 0,
+      tools: 0,
+      research: 0,
+      reads: 0,
+      writes: 0,
+      plan: false,
+      beforeEdit: null, // tool calls before the first Edit/Write/MultiEdit; null = no edit
+    };
     const seenTools = new Set();
     const localHours = [];
     streamFile(
@@ -591,12 +615,19 @@ export async function scanTranscripts(root, fromMs, toMs, wantExcerpts) {
         if (rec.type === 'assistant' && Array.isArray(rec.message?.content)) {
           for (const item of rec.message.content) {
             if (!isObj(item) || item.type !== 'tool_use') continue;
-            if (item.name !== 'Agent' && item.name !== 'Task') continue;
             if (typeof item.id === 'string') {
               if (seenTools.has(item.id)) continue;
               seenTools.add(item.id);
             }
-            s.agentCalls++;
+            const name = item.name;
+            if (name === 'Agent' || name === 'Task') s.agentCalls++;
+            const isWrite = WRITE_TOOLS.has(name);
+            if (isWrite && s.beforeEdit === null) s.beforeEdit = s.tools;
+            s.tools++;
+            if (RESEARCH_TOOLS.has(name)) s.research++;
+            if (READ_TOOLS.has(name)) s.reads++;
+            if (isWrite) s.writes++;
+            if (name === 'ExitPlanMode') s.plan = true;
           }
         } else if (isHuman(rec)) {
           s.human++;
@@ -675,12 +706,18 @@ export async function scanTranscripts(root, fromMs, toMs, wantExcerpts) {
   };
 }
 
+// H4 windows (local hours). Night (22:00-05:00) is not a window: it is a share of all messages.
 const WINDOWS = [
   ['a', 5, 9],
   ['b', 9, 18],
-  ['c', 18, 24],
-  ['d', 0, 5],
+  ['c', 18, 22],
 ];
+const NIGHT_HOURS = [22, 23, 0, 1, 2, 3, 4];
+// A flat 24-hour spread already puts 7/24 (about 29%) of messages at night, so d needs 40%.
+const NIGHT_SHARE_MIN = 0.4;
+const READ_TOOLS = new Set(['Read', 'Grep', 'Glob']);
+const RESEARCH_TOOLS = new Set(['Read', 'Grep', 'Glob', 'WebSearch', 'WebFetch']);
+const WRITE_TOOLS = new Set(['Edit', 'Write', 'MultiEdit']);
 
 function habits(t) {
   const humanMessages = t.sessions.reduce((n, s) => n + s.human, 0);
@@ -691,8 +728,10 @@ function habits(t) {
   const per100 = humanMessages ? (t.interruptions / humanMessages) * 100 : null;
   let rates = null;
   let avg = null;
+  let nightShare = null;
   let h4 = 'x';
   if (humanMessages) {
+    nightShare = NIGHT_HOURS.reduce((c, h) => c + t.hours[h], 0) / humanMessages;
     rates = {};
     let best = null;
     for (const [id, from, to] of WINDOWS) {
@@ -702,17 +741,33 @@ function habits(t) {
       if (best === null || rates[id] > rates[best]) best = id;
     }
     avg = humanMessages / 24;
-    h4 = rates[best] < 1.5 * avg ? 'e' : best;
+    h4 = nightShare >= NIGHT_SHARE_MIN ? 'd' : rates[best] < 1.5 * avg ? 'e' : best;
     for (const k of Object.keys(rates)) rates[k] = Math.round(rates[k] * 1e4) / 1e4;
+    nightShare = Math.round(nightShare * 1e4) / 1e4;
   }
   let h1 = 'x';
   if (perSession !== null) {
     if (agentCalls === 0) h1 = 'a';
-    else if (perSession < 1) h1 = 'b';
-    else h1 = perSession <= 5 ? 'c' : 'd';
+    else if (perSession < 3) h1 = 'b';
+    else if (perSession < 15) h1 = 'c';
+    else h1 = perSession < 40 ? 'd' : 'e';
   }
-  const h2 = med === null ? 'x' : med < 2 ? 'a' : med < 4 ? 'b' : 'c';
+  const h2 = med === null ? 'x' : med < 2 ? 'a' : med < 4 ? 'b' : med < 8 ? 'c' : 'd';
   const h3 = per100 === null ? 'x' : per100 < 1 ? 'a' : per100 <= 5 ? 'b' : 'c';
+  const tools = t.sessions.reduce((n, x) => n + x.tools, 0);
+  const research = t.sessions.reduce((n, x) => n + x.research, 0);
+  const reads = t.sessions.reduce((n, x) => n + x.reads, 0);
+  const writes = t.sessions.reduce((n, x) => n + x.writes, 0);
+  const withTools = t.sessions.filter((x) => x.tools > 0);
+  const planned = withTools.filter((x) => x.plan).length;
+  const beforeEdit = t.sessions.filter((x) => x.beforeEdit !== null).map((x) => x.beforeEdit);
+  const researchShare = tools ? research / tools : null;
+  const planShare = withTools.length ? planned / withTools.length : null;
+  const medBeforeEdit = beforeEdit.length ? median(beforeEdit) : null;
+  const h5 = researchShare === null ? 'x' : researchShare >= 0.65 ? 'b' : 'a';
+  const h6 = reads + writes === 0 ? 'x' : reads >= 6 * writes ? 'b' : 'a';
+  const h7 = planShare === null ? 'x' : planShare >= 0.5 ? 'b' : 'a';
+  const h8 = medBeforeEdit === null ? 'x' : medBeforeEdit >= 15 ? 'b' : 'a';
   return {
     habits: {
       topLevelSessions: n,
@@ -724,8 +779,15 @@ function habits(t) {
       interruptsPer100: per100,
       hourWindowRates: rates,
       allDayHourlyAverage: avg,
+      nightShare,
+      toolCalls: tools,
+      researchShare,
+      reads,
+      writes,
+      planSessionShare: planShare,
+      medianToolCallsBeforeFirstEdit: medBeforeEdit,
     },
-    H: { H1: h1, H2: h2, H3: h3, H4: h4 },
+    H: { H1: h1, H2: h2, H3: h3, H4: h4, H5: h5, H6: h6, H7: h7, H8: h8 },
   };
 }
 
