@@ -1,6 +1,6 @@
 {
   "name": "merge-conflict",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "description": "EARN TOKENS — run /merge-conflict:usage to turn your Claude usage into tokens. Claude Code plugin for the Merge Conflict card game: connects Claude Code to the Merge Conflict MCP server and ships three skills: status, profile test and usage report (once every 24 hours).",
   "author": { "name": "Merge Conflict contributors" },
   "license": "MIT",

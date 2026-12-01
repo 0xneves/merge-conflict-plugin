@@ -27,7 +27,7 @@ Run `node --version`. If Node is missing or older than 18, tell the player and s
 
 ## Step 2: Check status
 
-Call `get_status` with `pluginVersion` set to `"0.3.4"` (the version of this plugin).
+Call `get_status` with `pluginVersion` set to `"0.3.5"` (the version of this plugin).
 
 - If `plugin.updateRequired` is true: tell the player to run `/plugin marketplace update merge-conflict`, then stop.
 - If `profile.nextAllowedAt` is a time in the future: the profile test is allowed once per UTC calendar day. Show that time and stop.

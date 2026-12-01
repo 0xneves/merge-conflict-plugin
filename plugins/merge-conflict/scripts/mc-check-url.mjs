@@ -44,7 +44,7 @@ const LOOPBACK = new Set(['127.0.0.1', 'localhost', '[::1]']);
 const MAX_STDIN_BYTES = 1024 * 1024; // 1 MiB; a hook payload larger than this is blocked
 
 // EAGAIN (non-blocking stdin with no data yet) is retried with a synchronous, growing sleep, the
-// same schedule as mc-sign.mjs and mc-bash-guard.mjs: 1 ms, doubling, at most 100 ms per sleep, at
+// same schedule as mc-sign.mjs: 1 ms, doubling, at most 100 ms per sleep, at
 // most 2000 ms in total; then the read throws and the check fails closed.
 const EAGAIN_START_MS = 1;
 const EAGAIN_STEP_MAX_MS = 100;
