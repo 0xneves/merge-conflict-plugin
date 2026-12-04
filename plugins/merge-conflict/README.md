@@ -1,6 +1,6 @@
 # Merge Conflict plugin for Claude Code
 
-Merge Conflict is a 1v1 card game that parodies developer life. This plugin connects Claude Code to the game. It adds three skills: one shows your game status, one runs a short profile test that decides your native class, and one credits the tokens you used in Claude Code to your token balance (packs are bought with tokens; usage grants no packs). Everything is visible in your Claude Code session, nothing is hidden, and every skill step that sends game data asks you first (your token, however, goes to the configured server as soon as Claude Code starts; see the warning below).
+Merge Conflict is a 1v1 card game that parodies developer life. This plugin connects Claude Code to the game. It adds three skills: one shows your game status, one runs a short profile test that decides your native job, and one credits the tokens you used in Claude Code to your token balance (packs are bought with tokens; usage grants no packs). Everything is visible in your Claude Code session, nothing is hidden, and every skill step that sends game data asks you first (your token, however, goes to the configured server as soon as Claude Code starts; see the warning below).
 
 ## Read this before you install
 
@@ -54,11 +54,11 @@ Honest limit: Claude Code connects plugin MCP servers when the session starts, s
 
 | Skill                     | What it does                                                                                            | Limit                     |
 | ------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------- |
-| `/merge-conflict:status`  | Shows your GitHub login, signup day, native class, unlocked classes, next allowed times, token balance. | any time                  |
-| `/merge-conflict:profile` | Takes the profile test. The first result becomes your native class.                                     | once per UTC calendar day |
+| `/merge-conflict:status`  | Shows your GitHub login, signup day, native job, unlocked jobs, next allowed times, token balance.      | any time                  |
+| `/merge-conflict:profile` | Takes the profile test. The first result becomes your native job.                                       | once per UTC calendar day |
 | `/merge-conflict:usage`   | EARN TOKENS — run it to turn your Claude usage of the last 24 hours into tokens (no packs).             | once every 24 hours       |
 
-Until your first profile test you play the loaner class `intern`. The first test result becomes your native class and your intern decks convert to it automatically. The profile test and the usage report are separate features with separate limits. The profile test runs once per UTC day (00:00 to 24:00 UTC).
+Until your first profile test you play the loaner job `intern`. The first test result becomes your native job and your intern decks convert to it automatically. The profile test and the usage report are separate features with separate limits. The profile test runs once per UTC day (00:00 to 24:00 UTC).
 
 ### The usage rule (rolling 24 hours)
 
@@ -74,7 +74,7 @@ Only MCP tool calls send data, and Claude Code shows each one. The bundled scrip
 
 **Usage report.** Reads, on your machine only, the chat logs (`projects/**/*.jsonl`, including subagent logs) and uses per assistant reply only the message id, request id, timestamp, the model id (only to skip synthetic replies) and the four token counts. It never keeps or prints message text, file paths, project names or model names. It skips files not modified in the last 24 hours, opens files without following symlinks, caps each transcript at 1 GiB, the total at 8 GiB, the file count at 10000 and each line at 16 MiB (over-long lines are skipped and counted in `parseErrors`; at the total or file-count cap it stops and uses what it has read, with a fixed notice on stderr), stops at depth 6, and counts what it skipped (`oversizedFiles`, `symlinksSkipped`). It remembers at most 1,000,000 distinct messages to avoid double counting; past that it prints `mc-usage: dedupe-entry cap reached, later distinct messages were not counted` and later messages are left out (the count can only be too low). A token count that is not a safe non-negative whole number counts as 0 and adds to `parseErrors`. If it cannot find its own script path it prints `mc-usage: cannot resolve the script path, nothing was scanned` and exits with 1. `--root <dir>` points it at another config folder. Sent: `get_status` (`pluginVersion`), `start_handshake` (`purpose`, `riddleSet`), and `submit_usage` with `challengeId`, `riddleId`, `signature` and a payload of `schemaVersion` 2 and `entries`: for the last 24 hours, one entry per UTC 10-minute bucket that had replies (at most 145), each with the time `at` of the latest reply in the bucket and the five counts `inputTokens`, `outputTokens`, `cacheCreationTokens`, `cacheReadTokens` and `assistantMessages`. Token counts and times only, never text. The skill shows you a per-category token summary and asks before sending; the full payload is shown on request and always in the signing command Claude Code asks you to approve before it is signed and sent.
 
-Your hero class is computed on the server, never on your machine. The server never sends free text for the AI to follow; skills ignore any unexpected field.
+Your job is computed on the server, never on your machine. The server never sends free text for the AI to follow; skills ignore any unexpected field.
 
 ## Reproduce the handshake signature by hand
 

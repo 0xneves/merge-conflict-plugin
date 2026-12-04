@@ -1,6 +1,6 @@
 ---
 name: status
-description: Show your Merge Conflict status. Shows your GitHub login, native class (or the loaner class intern), unlocked classes, when the next profile test and usage report are allowed, token balance. Read-only.
+description: Show your Merge Conflict status. Shows your GitHub login, native job (or the loaner job intern), unlocked jobs, when the next profile test and usage report are allowed, token balance. Read-only.
 allowed-tools:
   - Bash(node --version)
   - mcp__plugin_merge-conflict_merge-conflict__get_status
@@ -33,8 +33,8 @@ Tell the player, in plain words:
 
 - Player: `player.githubLogin`.
 - Signed up: `player.signupDay` (a UTC day, for example "Signed up: 2026-01-15 (UTC)"). Say in one line that usage inside the last 24 hours is credited even from before that day.
-- Class: `nativeClass`. If `nativeClass` is null, the player has no native class yet. Explain that they play the loaner class `intern` until they take the profile test for the first time; that first result becomes their native class, and their intern decks convert to it automatically.
-- Unlocked classes: `unlockedClasses`.
+- Job: `nativeClass`. If `nativeClass` is null, the player has no native job yet. Explain that they play the loaner job `intern` until they take the profile test for the first time; that first result becomes their native job, and their intern decks convert to it automatically.
+- Unlocked jobs: `unlockedClasses`.
 - Next profile test: `profile.nextAllowedAt`. Run it with `/merge-conflict:profile`. It is allowed once per UTC calendar day. If the value is null or in the past, say it is allowed now.
 - Next usage report: `usage.nextAllowedAt`. EARN TOKENS — run `/merge-conflict:usage` to turn your Claude usage into tokens. A report credits only your last 24 hours of usage, you can be credited once every 24 hours, and at most 200,000,000 Tokens are credited per credit. If the value is null or in the past, say it is allowed now.
 - Token balance: `usage.tokenBalance`.
