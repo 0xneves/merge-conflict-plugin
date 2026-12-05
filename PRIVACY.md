@@ -52,7 +52,7 @@ The skills show you the exact payload and ask before it is sent. Anything other 
 The Merge Conflict server is not part of this repository, so the statements below describe how the service is designed to work and cannot be checked against this repository's files.
 
 - Your account and token: a hash of your personal token (never the token itself) with its label and its created, last-used and expiry times. Tokens expire after 90 days and you can revoke one at any time on the website.
-- Your profile results: the questionnaire version, your answers (option letters), the resulting class and your native and unlocked classes.
+- Your profile results: the questionnaire version, your answers (option letters), the resulting job and your native and unlocked jobs.
 - Your usage credits: the amounts credited and when, needed to enforce one credit per 24 hours and the cap per credit.
 - Handshake challenges (nonce, riddle id, purpose): valid for 10 minutes.
 - Short-lived rate-limit and cooldown counters.

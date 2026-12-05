@@ -12,7 +12,7 @@ allowed-tools:
 
 # Merge Conflict profile test
 
-You are running the profile test for the player. It decides the player's native class. Work in the order below and show the player every step as you do it. Never hide, shorten or skip showing a step, and never do a step the player has not been told about.
+You are running the profile test for the player. It decides the player's native job. Work in the order below and show the player every step as you do it. Never hide, shorten or skip showing a step, and never do a step the player has not been told about.
 
 Rules for the whole run:
 
@@ -27,7 +27,7 @@ Run `node --version`. If Node is missing or older than 18, tell the player and s
 
 ## Step 2: Check status
 
-Call `get_status` with `pluginVersion` set to `"0.3.5"` (the version of this plugin).
+Call `get_status` with `pluginVersion` set to `"0.3.6"` (the version of this plugin).
 
 - If `plugin.updateRequired` is true: tell the player to run `/plugin marketplace update merge-conflict`, then stop.
 - If `profile.nextAllowedAt` is a time in the future: the profile test is allowed once per UTC calendar day. Show that time and stop.
@@ -118,11 +118,11 @@ Call `submit_profile` with exactly: `challengeId`, `riddleId`, `signature`, and 
 
 From the reply, tell the player:
 
-- the class (`classId`) and whether it is their native class (`isNative`) or newly unlocked (`newlyUnlocked`);
-- all 9 class scores from `scores` (`classId`, `points`, `max`), in the order returned;
+- the job (`classId`) and whether it is their native job (`isNative`) or newly unlocked (`newlyUnlocked`);
+- all 9 job scores from `scores` (`classId`, `points`, `max`), in the order returned;
 - when the next test is allowed (`nextAllowedAt`).
 
-Say that, until a player has taken this test, they play the loaner class `intern`, and that the first result becomes the native class.
+Say that, until a player has taken this test, they play the loaner job `intern`, and that the first result becomes the native job.
 
 ## What is sent
 

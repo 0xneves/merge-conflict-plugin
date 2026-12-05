@@ -1,6 +1,6 @@
 # Merge Conflict plugin
 
-The Claude Code plugin for Merge Conflict, a 1v1 card game that parodies developer life. It connects Claude Code to the game and adds three skills: your game status, a short profile test that decides your native class, and a usage report that credits the tokens you used in the last 24 hours.
+The Claude Code plugin for Merge Conflict, a 1v1 card game that parodies developer life. It connects Claude Code to the game and adds three skills: your game status, a short profile test that decides your native job, and a usage report that credits the tokens you used in the last 24 hours.
 
 ## Install
 

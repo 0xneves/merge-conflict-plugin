@@ -27,7 +27,7 @@ Run `node --version`. If Node is missing or older than 18, tell the player and s
 
 ## Step 2: Check status
 
-Call `get_status` with `pluginVersion` set to `"0.3.5"` (the version of this plugin).
+Call `get_status` with `pluginVersion` set to `"0.3.6"` (the version of this plugin).
 
 - If `plugin.updateRequired` is true: tell the player to run `/plugin marketplace update merge-conflict`, then stop.
 - If `usage.nextAllowedAt` is a time in the future: a report was already credited in the last 24 hours, and you can be credited once every 24 hours. Show that time as the next allowed report time and stop.
